@@ -532,6 +532,7 @@ function handleAutoSearchInput(){
  autoSearchTimer=setTimeout(()=>triggerAutomatedUserLookup(cleanUser),100);
 }
 
+
 async function triggerAutomatedUserLookup(usernameRaw){
  const cleanUser=usernameRaw.trim().replace(/^@+/,"");
  if(!cleanUser)return;
@@ -543,42 +544,83 @@ async function triggerAutomatedUserLookup(usernameRaw){
  loadingBox.classList.remove("hidden");
 
  try{
-  const workerUrl="https://shawik-tiktok-api-new.japanboys0099.workers.dev/?username="+encodeURIComponent(cleanUser);
-  const response=await fetch(workerUrl,{method:"GET",cache:"no-store"});
+  const profileUrl=
+   "https://shawik-pro-file.onrender.com/api/profile?username="
+   +encodeURIComponent(cleanUser);
+
+  const response=await fetch(profileUrl,{
+   method:"GET",
+   cache:"no-store"
+  });
+
   let data;
-  try{data=await response.json()}
-  catch(e){throw new Error("The profile service returned an invalid response.")}
+
+  try{
+   data=await response.json();
+  }catch(e){
+   throw new Error("The profile service returned an invalid response.");
+  }
 
   if(requestId!==lookupRequestId)return;
+
   loadingBox.classList.add("hidden");
 
   if(!response.ok||!data.success){
-   document.getElementById("another-found-label").innerText="Lookup unsuccessful";
+   document.getElementById("another-found-label").innerText=
+    "Lookup unsuccessful";
+
    showToast(data.error||"TikTok account could not be verified.");
    return;
   }
 
   targetUserSending=data.username||cleanUser;
-  localStorage.setItem("saved_target_username",targetUserSending);
 
-  document.getElementById("another-found-username").innerText="@"+targetUserSending;
-  document.getElementById("another-found-label").innerText="Account verified";
-  document.getElementById("another-found-nickname").innerText=data.nickname||"";
+  localStorage.setItem(
+   "saved_target_username",
+   targetUserSending
+  );
+
+  document.getElementById("another-found-username").innerText=
+   "@"+targetUserSending;
+
+  document.getElementById("another-found-label").innerText=
+   "Account verified";
+
+  document.getElementById("another-found-nickname").innerText=
+   data.nickname||"";
 
   const avatarEl=document.getElementById("another-found-avatar");
-  const fallbackName=encodeURIComponent(data.nickname||data.username||cleanUser);
+
+  const fallbackName=encodeURIComponent(
+   data.nickname||data.username||cleanUser
+  );
+
   avatarEl.onerror=function(){
    this.onerror=null;
-   this.src="https://ui-avatars.com/api/?name="+fallbackName+"&size=160&background=111827&color=ffffff";
+   this.src=
+    "https://ui-avatars.com/api/?name="+fallbackName+
+    "&size=160&background=111827&color=ffffff";
   };
-  avatarEl.src=data.avatar||("https://ui-avatars.com/api/?name="+fallbackName+"&size=160&background=111827&color=ffffff");
+
+  avatarEl.src=data.avatar||
+   ("https://ui-avatars.com/api/?name="+fallbackName+
+   "&size=160&background=111827&color=ffffff");
+
  }catch(error){
+
   if(requestId!==lookupRequestId)return;
+
   loadingBox.classList.add("hidden");
-  document.getElementById("another-found-label").innerText="Lookup unavailable";
-  showToast("Could not verify the account. Check your connection and try again.");
+
+  document.getElementById("another-found-label").innerText=
+   "Lookup unavailable";
+
+  showToast(
+   "Could not verify the account. Check your connection and try again."
+  );
  }
 }
+
 
 function formatTikTokNumber(number){
  const value=Number(number)||0;
