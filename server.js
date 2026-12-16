@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const app = express();
@@ -47,7 +48,7 @@ app.get("/api/profile", async (req, res) => {
     console.log("OMAR RESPONSE STRUCTURE:", {
   status: result.status,
   dataKeys: Object.keys(result.data || {}),
-  profileKeys: Object.keys(result.data?.profile || {})
+  userKeys: Object.keys(result.data?.user || {})
 });
 
     if (!response.ok || result.status !== "success") {
