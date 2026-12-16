@@ -1,0 +1,12 @@
+{
+  "name": "shawik-profile-api",
+  "version": "1.0.0",
+  "description": "TikTok profile lookup backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
