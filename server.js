@@ -1,4 +1,3 @@
-
 const express = require("express");
 
 const app = express();
@@ -6,10 +5,15 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
+// Backend health check
 app.get("/", (req, res) => {
-  res.json({ success: true, message: "Shawik Profile API is running." });
+  res.json({
+    success: true,
+    message: "Shawik Profile API is running."
+  });
 });
 
+// TikTok profile lookup using Omar-Thing API
 app.get("/api/profile", async (req, res) => {
   try {
     const username = String(req.query.username || "")
@@ -32,9 +36,11 @@ app.get("/api/profile", async (req, res) => {
       });
     }
 
+    // Request profile from Omar-Thing
     const url = new URL(
       "https://dev.omar-thing.site/api/v1/profile"
     );
+
     url.searchParams.set("username", username);
 
     const response = await fetch(url, {
@@ -45,45 +51,54 @@ app.get("/api/profile", async (req, res) => {
     });
 
     const result = await response.json();
-    console.log("OMAR RESPONSE STRUCTURE:", {
-  status: result.status,
-  dataKeys: Object.keys(result.data || {}),
-  userKeys: Object.keys(result.data?.user || {})
-});
 
+    // Check provider response
     if (!response.ok || result.status !== "success") {
+      console.error("Omar-Thing lookup failed:", {
+        status: response.status,
+        message: result.message
+      });
+
       return res.status(502).json({
         success: false,
         error: result.message || "TikTok profile lookup failed."
       });
     }
 
-    const profile = result.data?.profile || result.data || {};
+    // Actual profile information is inside data.user
+    const profile = result.data?.user || {};
 
-    const avatar = profile.avatar ||
-      profile.avatar_url ||
-      profile.avatar_thumb ||
+    // Get profile picture
+    const avatar =
+      profile.avatarLarger ||
+      profile.avatarMedium ||
+      profile.avatarThumb ||
       "";
 
+    // Get username
     const foundUsername =
-      profile.username ||
-      profile.unique_id ||
+      profile.uniqueId ||
       username;
 
+    // Get display name
     const nickname =
       profile.nickname ||
-      profile.display_name ||
-      profile.name ||
       "";
 
+    // Ensure profile picture exists
     if (!avatar) {
+      console.error("TikTok profile returned without an avatar.", {
+        userFields: Object.keys(profile)
+      });
+
       return res.status(502).json({
         success: false,
         error: "Profile picture was not returned."
       });
     }
 
-    res.json({
+    // Return only the information needed by the website
+    return res.json({
       success: true,
       username: foundUsername,
       nickname,
@@ -93,13 +108,16 @@ app.get("/api/profile", async (req, res) => {
   } catch (error) {
     console.error("Profile lookup error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       error: "Profile lookup is temporarily unavailable."
     });
   }
 });
 
+// Start server
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Shawik Profile API running on port ${PORT}`);
+  console.log(
+    `Shawik Profile API running on port ${PORT}`
+  );
 });
