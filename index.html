@@ -712,9 +712,22 @@ function navigateToBuyAnotherPage(){
 }
 
 function navigateToMainPage(){
+ // Return directly to the original Content Rewards dashboard.
+ // Do not restore the exchange/recipient-entry screen after a completed transfer.
+ const receipt=document.getElementById("page-purchase-completed");
+ const exchange=document.getElementById("page-buy-another");
+ const loader=document.getElementById("tiktok-loader-overlay");
+ const confirmModal=document.getElementById("payment-confirm-modal");
+
+ if(receipt)receipt.classList.add("hidden");
+ if(exchange)exchange.classList.add("hidden");
+ if(loader)loader.classList.add("hidden");
+ if(confirmModal)confirmModal.classList.add("hidden");
+
  showOnlyPage("page-main");
  saveActivePage("page-main");
- document.getElementById("page-purchase-completed").classList.add("hidden");
+ localStorage.setItem(ACTIVE_PAGE_KEY,"page-main");
+ window.scrollTo({top:0,behavior:"instant"});
 }
 
 function openPaymentConfirmationModal(){
