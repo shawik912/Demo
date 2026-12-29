@@ -211,6 +211,73 @@ body{background:#f4f4f5!important;color:#171717!important}
 .transactions-month b{font-weight:700;color:#555}
 .transactions-month span{white-space:nowrap}
 
+
+/* Exchange-completed receipt: clean, aligned reference-style header and coin details */
+#page-purchase-completed{box-sizing:border-box;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.receipt-topbar{min-height:38px;display:flex;align-items:center;justify-content:space-between;color:#737782;font-size:13px;letter-spacing:.01em}
+.receipt-topbar-label{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.receipt-topbar-label i{font-size:15px;color:#8a8f98}
+.receipt-refresh{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#858b95;font-size:17px;border-radius:50%}
+.receipt-success-block{display:flex;flex-direction:column;align-items:center;text-align:center;margin:clamp(42px,9vh,78px) 0 48px}
+.receipt-success-icon{width:88px;height:88px;border-radius:50%;background:#25c45a;display:flex;align-items:center;justify-content:center;color:#fff;font-size:39px;box-shadow:0 8px 20px rgba(37,196,90,.16);margin-bottom:27px}
+.receipt-success-block h1{font-size:clamp(25px,6.5vw,31px);font-weight:850;letter-spacing:-.8px;line-height:1.2;color:#20232b;margin:0 0 12px}
+.receipt-success-block p{font-size:15px;color:#858991;margin:0;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.receipt-coin-value{display:inline-flex;align-items:center;gap:6px;color:#343943;font-weight:800;white-space:nowrap}
+.receipt-coin-icon{width:19px;height:19px;object-fit:contain;display:inline-block;flex:0 0 auto}
+.receipt-details{border-top:1px solid #eceef0;border-bottom:1px solid #eceef0;padding:22px 0;display:flex;flex-direction:column;gap:22px}
+.receipt-detail-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;font-size:14px;line-height:1.4}
+.receipt-detail-row>span{color:#a0a4aa;flex:0 0 auto}
+.receipt-detail-row>strong{color:#30343c;font-weight:750;text-align:right;overflow-wrap:anywhere;min-width:0}
+.receipt-gifter-promo{display:flex;align-items:center;gap:14px;margin-top:30px;margin-bottom:24px}
+.receipt-tiktok-icon{width:58px;height:58px;flex:0 0 58px;border-radius:15px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:#313743;font-size:32px}
+.receipt-gifter-promo strong{font-size:14px;color:#30343c;font-weight:800}
+.receipt-gifter-promo p{font-size:12px;line-height:1.55;color:#9a9ea5;margin-top:5px}
+.receipt-back-button{margin-top:auto;width:100%;min-height:58px;border:0;border-radius:15px;background:#35cfa0;color:#fff;font-size:17px;font-weight:800;box-shadow:0 5px 14px rgba(53,207,160,.16)}
+@media(max-height:700px){.receipt-success-block{margin-top:28px;margin-bottom:28px}.receipt-details{gap:15px;padding:17px 0}.receipt-gifter-promo{margin-top:20px}}
+
+
+/* Final fix: prevent legacy first-child styling from turning the receipt header into a green box */
+#page-purchase-completed>div:first-child,
+#page-purchase-completed>.receipt-topbar{
+ width:100%!important;
+ height:auto!important;
+ min-height:38px!important;
+ padding:0!important;
+ margin:0!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ color:#737782!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+}
+#page-purchase-completed>.receipt-topbar .receipt-topbar-label{
+ width:auto!important;
+ height:auto!important;
+ min-height:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ border:0!important;
+ border-radius:0!important;
+ padding:0!important;
+ color:#737782!important;
+}
+#page-purchase-completed>.receipt-topbar .receipt-topbar-label i{
+ background:transparent!important;
+ color:#858b95!important;
+}
+#page-purchase-completed>.receipt-success-block .receipt-success-icon{
+ width:88px!important;
+ height:88px!important;
+ min-height:88px!important;
+ background:#25c45a!important;
+ border-radius:50%!important;
+ box-shadow:0 8px 20px rgba(37,196,90,.16)!important;
+}
+
 </style>
 
 <script type="module">
@@ -479,24 +546,27 @@ window.addEventListener("DOMContentLoaded",initFirebase);
 <div id="tiktok-loader-overlay" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex flex-col justify-center items-center"><div class="bg-white/95 p-6 rounded-3xl shadow-2xl flex flex-col items-center gap-3"><div class="tiktok-loader"><div class="tiktok-dot left"></div><div class="tiktok-dot right"></div></div></div></div>
 
 <!-- EXCHANGE COMPLETED -->
-<div id="page-purchase-completed" class="hidden fixed inset-0 z-[65] bg-white flex flex-col overflow-y-auto p-5">
- <div class="flex items-center justify-between text-gray-500 text-sm pt-2"><span><i class="fa-regular fa-shield-halved mr-2"></i>Exchange Completed</span><i class="fa-solid fa-rotate-right"></i></div>
- <div class="flex flex-col items-center text-center mt-12 mb-8">
-  <div class="w-20 h-20 rounded-full bg-green-500 flex items-center justify-center mb-5 text-white text-4xl"><i class="fa-solid fa-check"></i></div>
-  <h1 class="text-2xl font-black text-gray-900 mb-2">Exchange Completed!</h1>
-  <p class="text-sm text-gray-500">You exchanged for <strong id="receipt-coins-top" class="text-gray-700">30 Coins</strong></p>
+<div id="page-purchase-completed" class="hidden fixed inset-0 z-[65] bg-white flex flex-col overflow-y-auto px-5 pt-4 pb-5">
+ <div class="receipt-topbar">
+  <div class="receipt-topbar-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Exchange Completed</span></div>
+  <span class="receipt-refresh" aria-hidden="true"><i class="fa-solid fa-rotate-right"></i></span>
  </div>
- <div class="space-y-5 text-sm border-y border-gray-100 py-5">
-  <div class="flex justify-between gap-4"><span class="text-gray-400">Recipient</span><strong id="receipt-recipient" class="text-gray-800 text-right break-all">@username</strong></div>
-  <div class="flex justify-between gap-4"><span class="text-gray-400">Coins Exchanged</span><strong id="receipt-coins" class="text-gray-800 text-right">30 Coins</strong></div>
-  <div class="flex justify-between gap-4"><span class="text-gray-400">Deducted Amount</span><strong id="receipt-amount" class="text-gray-800 text-right">$0.39</strong></div>
-  <div class="flex justify-between gap-4"><span class="text-gray-400">Time</span><strong id="receipt-time" class="text-gray-800 text-right">—</strong></div>
+ <div class="receipt-success-block">
+  <div class="receipt-success-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
+  <h1>Exchange Completed!</h1>
+  <p>You exchanged for <strong class="receipt-coin-value"><img src="coi.png" class="receipt-coin-icon" alt=""><span id="receipt-coins-top">30 Coins</span></strong></p>
  </div>
- <div class="flex items-center gap-3 mt-8 mb-6">
-  <div class="w-14 h-14 rounded-xl bg-gray-100 flex items-center justify-center text-3xl text-gray-700"><i class="fa-brands fa-tiktok"></i></div>
-  <div><strong class="text-gray-800 text-sm">Start your gifter level</strong><p class="text-xs text-gray-400 mt-1">Send your first gift to begin your gifter journey and unlock more rewards as you level up.</p></div>
+ <div class="receipt-details">
+  <div class="receipt-detail-row"><span>Recipient</span><strong id="receipt-recipient">@username</strong></div>
+  <div class="receipt-detail-row"><span>Coins Exchanged</span><strong class="receipt-coin-value"><img src="coi.png" class="receipt-coin-icon" alt=""><span id="receipt-coins">30 Coins</span></strong></div>
+  <div class="receipt-detail-row"><span>Deducted Amount</span><strong id="receipt-amount">$0.39</strong></div>
+  <div class="receipt-detail-row"><span>Time</span><strong id="receipt-time">—</strong></div>
  </div>
- <button onclick="navigateToMainPage()" class="mt-auto w-full bg-emerald-400 text-white font-bold py-4 rounded-xl mb-2"><i class="fa-solid fa-arrow-left mr-2"></i>Go back</button>
+ <div class="receipt-gifter-promo">
+  <div class="receipt-tiktok-icon"><i class="fa-brands fa-tiktok" aria-hidden="true"></i></div>
+  <div><strong>Start your gifter level</strong><p>Send your first gift to begin your gifter journey and unlock more rewards as you level up.</p></div>
+ </div>
+ <button onclick="navigateToMainPage()" class="receipt-back-button"><i class="fa-solid fa-arrow-left mr-2" aria-hidden="true"></i>Go back</button>
 </div>
 
 <!-- TOAST -->
